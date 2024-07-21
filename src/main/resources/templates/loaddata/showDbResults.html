@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta th:replace="~{base :: head}">
+    <title>Risultati del Database</title>
+</head>
+<body>
+<div th:insert="~{base :: nav}"></div>
+
+<h2>Risultati del Dendrogramma</h2>
+
+<p>
+    <label>
+        Nome tabella:
+        <input type="text" id="tablename" name="tablename" th:value="${tablename}" readonly>
+    </label>
+</p>
+<p>
+    <label>
+        Profondità del Dendrogramma:
+        <input type="number" id="dendrogramDepth" name="dendrogramDepth" th:value="${dendrogramDepth}" readonly>
+    </label>
+</p>
+
+<!-- Visualizzazione del dendrogramma -->
+<div id="dendrogram">
+    <pre th:text="${dendrogram}"></pre>
+</div>
+
+<form method="get" action="/saveinfile">
+    <p>
+        <label>
+            Nome file da salvare:
+            <input type="text" id="filename" name="filename" value="" required>
+        </label>
+    </p>
+    <input type="submit" value="Salva su file">
+</form>
+<input type="button" value="Torna indietro" onclick="history.back()">
+</body>
+</html>

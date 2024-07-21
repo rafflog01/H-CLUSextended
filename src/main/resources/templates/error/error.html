@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta th:replace="~{base :: head}">
+    <title th:text="${title}"></title>
+</head>
+<body>
+<div th:insert="~{base :: nav}"></div>
+
+<h1 th:text="${title}"></h1>
+<p th:text="'Messaggio: ' + ${message}"></p>
+<p>Provare a tornare alla <a href="/">Homepage</a></p>
+</body>
+</html>

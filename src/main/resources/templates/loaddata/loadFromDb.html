@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta th:replace="~{base :: head}">
+    <title>Load from db</title>
+</head>
+<body>
+<div th:insert="~{base :: nav}"></div>
+
+<h2>Inserire il nome della tabella del database</h2>
+
+<div th:if="${errorMessage}">
+    <p th:text="${errorMessage}"></p>
+</div>
+
+<form method="get" action="/loadtable">
+    <p>
+        <label for="database">Nome Database:</label>
+        <input type="text" id="database" name="database" required>
+
+        <label for="userId">User ID:</label>
+        <input type="text" id="userId" name="userId" required>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+
+        <label>
+            Nome tabella:
+            <input type="text" id="tablename" name="tablename" required>
+        </label>
+    </p>
+    <input type="submit" value="Carica tabella">
+</form>
+
+
+<input type="button" value="Torna indietro" onclick="history.back()">
+
+</body>
+</html>

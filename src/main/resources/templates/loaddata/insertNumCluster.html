@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta th:replace="~{base :: head}">
+    <title>Insert Dendrogram Depth</title>
+</head>
+<body>
+<div th:insert="~{base :: nav}"></div>
+
+<h2>Inserire la profondità del dendrogramma</h2>
+
+<form action="/resultdb" method="get">
+    <label for="dendrogramDepth">Profondità del dendrogramma:</label>
+    <input type="number" id="dendrogramDepth" name="dendrogramDepth" required>
+
+    <label for="distanceMethod">Metodo di distanza:</label>
+    <select id="distanceMethod" name="distanceMethod">
+        <option value="singleLink">Single Link</option>
+        <option value="averageLink">Average Link</option>
+    </select>
+    <div th:if="${errorMessage}">
+        <p th:text="${errorMessage}"></p>
+    </div>
+
+    <input type="submit" value="Applica">
+</form>
+
+<input type="button" value="Torna indietro" onclick="history.back()">
+</body>
+</html>

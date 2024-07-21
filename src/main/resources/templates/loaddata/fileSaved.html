@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta th:replace="~{base :: head}">
+    <title>HCLUS salvato</title>
+</head>
+<body>
+<div th:insert="~{base :: nav}"></div>
+
+<h2 th:text="'HCLUS salvato con successo sul file: '+ ${filename}">
+
+    <a href="/loadtable">Cambia profondita' dendrogramma</a>
+</h2>
+
+<form method="get" action="/loadtable">
+    <input type="hidden" name="database" th:value="${database}">
+    <input type="hidden" name="userId" th:value="${userId}">
+    <input type="hidden" name="password" th:value="${password}">
+    <p>
+        <label>
+            Nome tabella:
+            <input type="text" id="tablename" name="tablename" th:value="${tablename}" readonly>
+        </label>
+    </p>
+    <p>
+        <label>
+            Profondita' dendrogramma:
+            <input type="number" id="dendrogramDepth" name="dendrogramDepth" th:value="${dendrogramDepth}" readonly>
+        </label>
+    </p>
+    <input type="submit" value="Cambia profondita' del dendrogramma">
+</form>
+
+<form action="/">
+    <input type="submit" value="Torna alla Homepage"/>
+</form>
+
+
+</body>
+</html>

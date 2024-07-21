@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta th:replace="~{base :: head}">
+    <title>Risultato del Dendrogramma</title>
+</head>
+<body>
+<div th:insert="~{base :: nav}"></div>
+
+<h2>Dendrogramma caricato</h2>
+
+<div th:if="${clusters.isEmpty()}">
+    <p>Nessun cluster da visualizzare.</p>
+</div>
+<div th:if="${!clusters.isEmpty()}">
+    <div th:each="clusterString : ${clusters}">
+        <p th:utext="${clusterString}"></p>
+    </div>
+</div>
+
+<button onclick="location.href='/loadclustersfromfile'" style="margin-top: 20px;">Carica un nuovo file</button>
+
+<form action="/">
+    <input type="submit" value="Torna alla Homepage"/>
+</form>
+</body>
+</html>
