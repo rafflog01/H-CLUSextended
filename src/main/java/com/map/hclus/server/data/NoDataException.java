@@ -6,12 +6,6 @@ package com.map.hclus.server.data;
 public class NoDataException extends Exception {
 
     /**
-     * Costruttore di default.
-     */
-    public NoDataException() {
-    }
-
-    /**
      * Costruttore con messaggio.
      *
      * @param msg il messaggio da visualizzare

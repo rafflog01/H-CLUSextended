@@ -6,12 +6,6 @@ package com.map.hclus.server.data;
 public class InvalidSizeException extends Exception {
 
     /**
-     * Costruttore di default.
-     */
-    public InvalidSizeException() {
-    }
-
-    /**
      * Costruttore con messaggio.
      *
      * @param msg il messaggio da visualizzare.

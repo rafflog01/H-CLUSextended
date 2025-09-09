@@ -109,11 +109,9 @@ public class HierachicalClusterMiner implements Serializable {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(fileName))) {
             out.writeObject(this);
         } catch (FileNotFoundException e) {
-            System.err.println("File not found: " + fileName);
-            e.printStackTrace();
+            System.err.println("File not found: " + fileName + " " + e.getMessage());
         } catch (IOException e) {
-            System.err.println("I/O error writing to file: " + fileName);
-            e.printStackTrace();
+            System.err.println("I/O error writing to file: " + fileName + " " + e.getMessage());
         }
     }
 

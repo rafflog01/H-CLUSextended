@@ -7,15 +7,16 @@
 <body>
 <div th:insert="~{base :: nav}"></div>
 
-<h2>Inserire il nome del file da caricare</h2>
+<h2>Carica Dendrogramma da file</h2>
 
 <form method="get" action="/showfileresults">
     <p>
         <label>
-            File da caricare:
-            <input type="text" id="filename" name="filename" value="">
+            Inserire il nome dell'archivio (comprensivo di estensione):
+            <input type="text" id="filename" name="filename" value="" required>
         </label>
     </p>
+    <div th:if="${errorMessage}" th:text="${errorMessage}"></div>
     <input type="submit" value="Carica file">
 </form>
 <input type="button" value="Torna Indietro" onclick="history.back()">

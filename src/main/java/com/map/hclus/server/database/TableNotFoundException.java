@@ -6,12 +6,6 @@ package com.map.hclus.server.database;
 public class TableNotFoundException extends Exception {
 
     /**
-     * Costruttore di default.
-     */
-    public TableNotFoundException() {
-    }
-
-    /**
      * Costruttore con messaggio.
      *
      * @param s il messaggio da visualizzare.

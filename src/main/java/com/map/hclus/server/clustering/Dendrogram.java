@@ -11,7 +11,8 @@ import java.io.Serializable;
  * la gerarchia di cluster ottenuta tramite l'algoritmo di hierarchical clustering.
  * Ogni nodo dell'albero è un insieme di cluster.
  */
-public class Dendrogram implements Serializable {
+public class
+Dendrogram implements Serializable {
 
     /**
      * Numero di versione per la serializzazione
@@ -89,7 +90,7 @@ public class Dendrogram implements Serializable {
 
         if (depth > numExamples) {
             str.append("Error: the depth of the dendrogram is greater than the number of examples in the data.\n");
-            depth = numExamples; // Tronca l'output al numero di esempi dei dati
+            depth = numExamples;
         }
 
         for (int i = 0; i < depth; i++) {

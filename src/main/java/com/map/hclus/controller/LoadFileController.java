@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,8 +55,16 @@ public class LoadFileController {
     @RequestMapping(value = "/showfileresults", params = "filename")
     private String showfileresults(String filename, Model model) throws IOException, ClassNotFoundException {
         String path = ResultsHandler.getCompletePath(filename);
-        HierachicalClusterMiner hclus = HierachicalClusterMiner.loaHierachicalClusterMiner(path);
+        File file = new File(path);
 
+        // Verifica se il file esiste
+        if (!file.exists()) {
+            model.addAttribute("errorMessage", "Il file specificato non esiste. Si prega di riprovare.");
+            return "loadfromfile/loadClustersFromFile"; // Reindirizza l'utente alla pagina di inserimento del nome del file
+        }
+
+        // Il file esiste, procedere con il caricamento
+        HierachicalClusterMiner hclus = HierachicalClusterMiner.loaHierachicalClusterMiner(path);
         List<String> clusterStrings = new ArrayList<>();
         if (hclus != null && hclus.getDendrogram() != null) {
             Dendrogram dendrogram = hclus.getDendrogram();

@@ -69,7 +69,6 @@ public class ClusterSet implements Serializable {
         Cluster c1 = null;
         Cluster c2 = null;
 
-        // c1Index e c2Index sono gli indici dei cluster c1 e c2
         int c1Index = -1;
         int c2Index = -1;
 
@@ -88,22 +87,15 @@ public class ClusterSet implements Serializable {
                 }
             }
         }
-
-        //Controlla che c1 non sia null
         assert c1 != null;
-
-        // Fonde i due cluster più simili
         Cluster newCluster = c1.mergeCluster(c2);
-
         // Crea una nuova istanza di ClusterSet
         ClusterSet newClusterSet = new ClusterSet(C.length - 1, data);
-
         // Aggiunge tutti i cluster dell'oggetto corrente, tranne i due cluster fusi
         for (int i = 0; i < lastClusterIndex; i++) {
             if (i != c1Index && i != c2Index) {
                 newClusterSet.add(C[i]);
             } else if (i == c1Index) {
-                // Aggiunge il cluster risultante dalla fusione al posto del primo cluster fuso
                 newClusterSet.add(newCluster);
             }
         }

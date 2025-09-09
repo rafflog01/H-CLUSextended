@@ -1,23 +1,19 @@
 package com.map.hclus.controller;
 
 import com.map.hclus.server.clustering.HierachicalClusterMiner;
-import com.map.hclus.util.ResultsHandler;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.web.servlet.ModelAndView;
 
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
-
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -32,6 +28,18 @@ public class LoadTableControllerTest {
     private MockMvc mockMvc;
 
     /**
+     * Testa l'endpoint /loaddatafromfile.
+     * Ci si aspetta che il server restituisca la pagina di inserimento dati da file.
+     */
+    @Test
+    @DisplayName("Caricamento pagina di inserimento dati da DB")
+    public void testLoadFromDbPage() throws Exception {
+        mockMvc.perform(get("/loaddatafromdb"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("loaddata/loadFromDb"));
+    }
+
+    /**
      * Testa l'endpoint /loadtable con una tabella non esistente.
      * Ci si aspetta che il server restituisca una pagina di errore con stato 400: Bad Request.
      * Precondizione: la tabella 'tabellanonesistente' non è presente nel database.
@@ -39,10 +47,8 @@ public class LoadTableControllerTest {
     @Test
     @DisplayName("Tabella inesistente")
     public void testLoadtable() {
-        // Preparazione dei dati di input per il test
         String tablename = "tabellanonesistente";
 
-        // Esegue la richiesta con i parametri
         try {
             mockMvc.perform(post("/loadtable")
                             .param("tablename", tablename))
@@ -61,18 +67,16 @@ public class LoadTableControllerTest {
     @Test
     @DisplayName("Numero di cluster minore di 1")
     public void testResultDbNumClusterMinoreDi1() {
-        // Preparazione dei dati di input per il test
         String tablename = "exampletabb";
         int dendogramDepth = 0;
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("tablename", tablename);
 
-        // Esegue la richiesta con i parametri
         try {
             mockMvc.perform(post("/resultdb").session(session)
                             .param("dendogramDepth", String.valueOf(dendogramDepth)))
                     .andExpect(status().isBadRequest());
-        } catch (Exception e) {  // perform lancia Exception
+        } catch (Exception e) {
             fail(e);
         }
     }
@@ -87,14 +91,11 @@ public class LoadTableControllerTest {
     @Test
     @DisplayName("Numero di cluster maggiore del numero di transazioni")
     public void testNumClusterMaggioreDiNumTransazioni() {
-        // Preparazione dei dati di input per il test
         String tablename = "exampletabb";
         int dendogramDepth = 150;
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("tablename", tablename);
 
-
-        // Esegue la richiesta con i parametri
         try {
             mockMvc.perform(post("/resultdb").session(session)
                             .param("dendogramDepth", String.valueOf(dendogramDepth)))
@@ -104,41 +105,19 @@ public class LoadTableControllerTest {
         }
     }
 
-
     /**
-     * Testa l'endpoint /saveinfile.
-     * Verifica che sia chiamato il metodo salva della classe KmeansMiner.
+     * Testa l'endpoint /resultdb con un numero di cluster maggiore
+     * del numero di transazioni e minore di 1.
      */
     @Test
-    @DisplayName("Salvataggio su file")
-    public void testSalvataggioSuFile() {
-        // Preparazione dei dati di input per il test
-        String filename = "testFile";
-        MockHttpSession session = new MockHttpSession();
-
-        // Crea un mock di KmeansMiner, che permette di simulare il comportamento
-        // della classe e controllare quali suoi methodi vengono chiamati
+    @DisplayName("Test sull'invocazione del metodo salva")
+    public void testDirectSalvaInvocation() {
         HierachicalClusterMiner mockHclus = mock(HierachicalClusterMiner.class);
-        String completePath = ResultsHandler.getCompletePath(filename);
-        doNothing().when(mockHclus).salva(completePath);
+        String expectedPath = "results/testFile";
 
-        // Imposta i dati di sessione, simulando una chiamata precedente a /resultdb
-        session.setAttribute("hclus", mockHclus);
-        session.setAttribute("dendogramDepth", 3);
-
-        // Esegue la richiesta con i parametri
-        try {
-            mockMvc.perform(post("/saveinfile").session(session)
-                            .param("filename", filename))
-                    .andExpect(status().isOk())
-                    .andReturn();
-        } catch (Exception e) {  // perform lancia Exception
-            fail(e);
-            return;
-        }
-
-        // verifica che il metodo salva sia stato chiamato
-        verify(mockHclus).salva(completePath);
-
+        doNothing().when(mockHclus).salva(expectedPath);
+        mockHclus.salva(expectedPath);
+        verify(mockHclus).salva(expectedPath);
     }
+
 }

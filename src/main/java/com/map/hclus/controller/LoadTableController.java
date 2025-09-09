@@ -13,6 +13,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 
 /**
@@ -36,6 +38,30 @@ public class LoadTableController {
     @RequestMapping(value = "/loaddatafromdb")
     private String loadfromdb() {
         return "loaddata/loadFromDb";
+    }
+
+    /**
+     * Carica la pagina per mostrare i risultati dell'algoritmo H-clus.
+     * Gestisce le richieste all'endpoint /showDbResults.
+     * Questo metodo non ha parametri perché non riceve dati dall'utente.
+     *
+     * @return il nome della pagina HTML da mostrare
+     */
+    @RequestMapping(value = "/showDbResults")
+    private String showDbResults(@RequestParam(value = "errorMessage", required = false) String errorMessage, HttpSession session, Model model) {
+        String tablename = (String) session.getAttribute("tablename");
+        Integer dendrogramDepth = (Integer) session.getAttribute("dendrogramDepth");
+        String dendrogram = (String) session.getAttribute("dendrogram"); // Ensure this is correctly stored as a String
+
+        model.addAttribute("tablename", tablename);
+        model.addAttribute("dendrogramDepth", dendrogramDepth);
+        model.addAttribute("dendrogram", dendrogram);
+
+        if (errorMessage != null && !errorMessage.isEmpty()) {
+            model.addAttribute("errorMessage", errorMessage);
+        }
+
+        return "loaddata/showDbResults"; // Ensure this matches your Thymeleaf template name
     }
 
     /**
@@ -79,9 +105,9 @@ public class LoadTableController {
                 }
             } catch (TableNotFoundException e) {
                 model.addAttribute("errorMessage", "Errore: la tabella specificata non esiste.");
-                return "loaddata/loadFromDb"; // Reindirizza alla pagina di inserimento dei dati
+                return "loaddata/loadFromDb";
             } catch (UnsupportedDataTypeException e) {
-                model.addAttribute("errorMessage", "Errore: la tabella contiene colonne di tipo non numerico.");
+                model.addAttribute("errorMessage", "Errore: la tabella contiene valori di tipo non numerico.");
                 return "loaddata/loadFromDb";
             }
             dbAccess.closeConnection();
@@ -90,7 +116,6 @@ public class LoadTableController {
             return "loaddata/loadFromDb";
         }
 
-        // caricamento dei dati
         try {
             Data data = new Data(tablename, database, userId, password);
             model.addAttribute("maxk", data.getNumberOfExamples());
@@ -136,9 +161,8 @@ public class LoadTableController {
             Data data = new Data(tablename, database, userId, password);
             ClusterDistance distance;
             if (dendrogramDepth > data.getNumberOfExamples() || dendrogramDepth < 1) {
-                model.addAttribute("errorMessage", "La profondità del dendrogramma non può superare il numero di esempi ovvero "
+                throw new InvalidDepthException("La profondità del dendrogramma non può superare il numero di esempi ovvero "
                         + data.getNumberOfExamples() + ", o essere inferiore a 1.");
-                return "loaddata/insertNumCluster";
             }
             if ("averageLink".equals(distanceMethod)) {
                 distance = new AverageLinkDistance();
@@ -149,7 +173,9 @@ public class LoadTableController {
             HierachicalClusterMiner hclus = new HierachicalClusterMiner(dendrogramDepth, data);
             hclus.mine(data, distance);
 
-            model.addAttribute("dendrogram", hclus.getDendrogram().toString(data));
+            String dendrogramString = hclus.getDendrogram().toString();
+            session.setAttribute("dendrogram", dendrogramString);
+            model.addAttribute("dendrogram", dendrogramString);
             model.addAttribute("tablename", tablename);
             model.addAttribute("dendrogramDepth", dendrogramDepth);
 
@@ -157,6 +183,9 @@ public class LoadTableController {
             session.setAttribute("tablename", tablename);
             session.setAttribute("dendrogramDepth", dendrogramDepth);
             return "loaddata/showDbResults";
+        } catch (InvalidDepthException e) {
+            model.addAttribute("errorMessage", e.getMessage());
+            return "loaddata/insertNumCluster";
         } catch (Exception e) {
             model.addAttribute("errorMessage", "An unexpected error occurred: " + e.getMessage());
             return "error/error";
@@ -191,8 +220,15 @@ public class LoadTableController {
         System.out.println("Tentativo di salvataggio nel percorso: " + completePath);
 
         if (filename.contains("/") || filename.contains("\\") || filename.contains("..")) {
-            model.addAttribute("errorMessage", "Nome del file non valido.");
-            return "error/error";
+            String errorMessage = "Il nome del file non deve contenere caratteri non validi. Riprova:";
+            // Codifica il messaggio di errore per l'URL
+            String encodedErrorMessage = URLEncoder.encode(errorMessage, StandardCharsets.UTF_8);
+            // Reindirizza con il messaggio di errore come parametro di query
+            return "redirect:/showDbResults?errorMessage=" + encodedErrorMessage;
+        } else if (!filename.contains(".") || filename.lastIndexOf('.') == filename.length() - 1) {
+            String errorMessage = "Il nome del file deve contenere un'estensione. Riprova:";
+            String encodedErrorMessage = URLEncoder.encode(errorMessage, StandardCharsets.UTF_8);
+            return "redirect:/showDbResults?errorMessage=" + encodedErrorMessage;
         }
 
         ResultsHandler.createDirIfNotExists();
@@ -203,7 +239,7 @@ public class LoadTableController {
         if (tablename != null && !tablename.isEmpty()) {
             model.addAttribute("tablename", tablename);
         } else {
-            model.addAttribute("errorMessage", "Nome della tabella non trovato nella sessione.");
+            model.addAttribute("message", "Nome della tabella non trovato nella sessione.");
             return "error/error";
         }
 
@@ -221,4 +257,5 @@ public class LoadTableController {
         model.addAttribute("filename", filename);
         return "loaddata/fileSaved";
     }
+
 }

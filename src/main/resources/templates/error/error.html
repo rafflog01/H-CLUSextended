@@ -6,9 +6,14 @@
 </head>
 <body>
 <div th:insert="~{base :: nav}"></div>
-
+<div th:if="${errorMessage}">
+    <p th:text="${errorMessage}"></p>
+</div>
+<div th:unless="${errorMessage}">
+    <p>Si è verificato un errore imprevisto. Provare a tornare alla Homepage.</p>
+</div>
 <h1 th:text="${title}"></h1>
-<p th:text="'Messaggio: ' + ${message}"></p>
+<p th:text="'Messaggio: ' + (${message} != null ? ${message} : 'Errore non specificato.')"></p>
 <p>Provare a tornare alla <a href="/">Homepage</a></p>
 </body>
 </html>

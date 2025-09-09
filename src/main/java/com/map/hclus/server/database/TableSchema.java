@@ -47,15 +47,6 @@ public class TableSchema {
         }
 
         /**
-         * Restituisce il nome della colonna.
-         *
-         * @return il nome della colonna.
-         */
-        public String getColumnName() {
-            return name;
-        }
-
-        /**
          * Restituisce il tipo della colonna.
          *
          * @return il tipo della colonna.

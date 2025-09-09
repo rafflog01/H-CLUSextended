@@ -6,12 +6,6 @@ package com.map.hclus.server.database;
 public class DatabaseConnectionException extends Exception{
 
     /**
-     * Costruttore di default.
-     */
-    public DatabaseConnectionException() {
-    }
-
-    /**
      * Costruttore con messaggio.
      * @param msg il messaggio da visualizzare
      */

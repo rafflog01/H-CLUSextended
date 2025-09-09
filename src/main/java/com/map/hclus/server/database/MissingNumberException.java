@@ -6,12 +6,6 @@ package com.map.hclus.server.database;
 public class MissingNumberException extends Exception{
 
     /**
-     * Costruttore di default.
-     */
-    public MissingNumberException() {
-    }
-
-    /**
      * Costruttore con messaggio.
      *
      * @param msg il messaggio da visualizzare
